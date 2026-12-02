@@ -1,0 +1,28 @@
+analog_name,scaffold_family,source_origin,modification,canonical_smiles,concentration_um,sa_score,mw,clogp,tpsa,hbd,hba,rot_bonds,heavy_atoms
+Pano_Acid_CHEMBL3527526,HDACi_Series,ChEMBL3527526,Warhead swap: hydroxamate -> carboxylic acid (Zn-binding ablation),Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)O)cc1,0.5,2.146,334.42,3.906,65.12,3,2,7,25
+Pano_Amide_CHEMBL3527525,HDACi_Series,ChEMBL3527525,Warhead swap: hydroxamate -> primary amide,Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(N)=O)cc1,0.5,2.239,333.44,3.307,70.91,3,2,7,25
+Pano_Hydrazide_CHEMBL4597357,HDACi_Series,ChEMBL4597357,Warhead swap: hydroxamate -> dimethylhydrazide,Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NN(C)C)cc1,0.5,2.43,376.5,3.415,60.16,3,3,8,28
+Pano_Meta_CHEMBL4117802,HDACi_Series,ChEMBL4117802,Regioisomer: para -> meta cinnamohydroxamate,Cc1[nH]c2ccccc2c1CCNCc1cccc(/C=C/C(=O)NO)c1,0.5,2.33,349.43,3.327,77.15,4,3,7,26
+Pano_5F_Indole_RDKit,HDACi_Series,RDKit_Design,Cap fluorination: 5-fluoro-indole Panobinostat,Cc1[nH]c2ccc(F)cc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1,0.5,2.375,367.42,3.466,77.15,4,3,7,27
+Pano_DesMe_Indole_RDKit,HDACi_Series,RDKit_Design,Cap demethylation: 2-H-indole Panobinostat,O=C(/C=C/c1ccc(CNCCc2c[nH]c3ccccc23)cc1)NO,0.5,2.162,335.41,3.019,77.15,4,3,7,25
+Pano_Benzamide_Hybrid_RDKit,HDACi_Series,RDKit_Design,Class-I HDAC warhead hybrid: ortho-aminoanilide Panobinostat,Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)Nc2ccccc2N)cc1,0.5,2.293,424.55,5.043,82.94,4,3,8,32
+Vori_Biphenyl_CHEMBL512644,HDACi_Series,ChEMBL512644,Cap expansion: phenyl -> biphenyl Vorinostat,O=C(CCCCCCC(=O)Nc1ccc(-c2ccccc2)cc1)NO,1.0,1.772,340.42,4.138,78.43,3,3,9,25
+Vori_C6_CHEMBL185013,HDACi_Series,ChEMBL185013,Linker shortening: C7 -> C6 suberanilohydroxamic acid,O=C(CCCCCC(=O)Nc1ccccc1)NO,1.0,1.665,250.3,2.081,78.43,3,3,7,18
+ISRIB_DiFluoro_RDKit,ISRIB_Series,RDKit_Design,Halogen bioisostere: 4-Cl -> 4-F symmetrical ISRIB,O=C(COc1ccc(F)cc1)N[C@H]1CC[C@H](NC(=O)COc2ccc(F)cc2)CC1,0.5,1.991,418.44,2.966,76.66,2,4,8,30
+ISRIB_DiCF3_RDKit,ISRIB_Series,RDKit_Design,Lipophilic EWG: 4-Cl -> 4-CF3 symmetrical ISRIB,O=C(COc1ccc(C(F)(F)F)cc1)N[C@H]1CC[C@H](NC(=O)COc2ccc(C(F)(F)F)cc2)CC1,0.5,2.273,518.45,4.726,76.66,2,4,8,36
+ISRIB_DiOMe_RDKit,ISRIB_Series,RDKit_Design,EDG swap: 4-Cl -> 4-OCH3 symmetrical ISRIB,COc1ccc(OCC(=O)N[C@H]2CC[C@H](NC(=O)COc3ccc(OC)cc3)CC2)cc1,0.5,1.975,442.51,2.705,95.12,2,6,10,32
+ISRIB_DiCN_RDKit,ISRIB_Series,RDKit_Design,Polar EWG: 4-Cl -> 4-CN symmetrical ISRIB,N#Cc1ccc(OCC(=O)N[C@H]2CC[C@H](NC(=O)COc3ccc(C#N)cc3)CC2)cc1,0.5,2.245,432.48,2.431,124.24,2,6,8,32
+ISRIB_Asym_Cl_F_RDKit,ISRIB_Series,RDKit_Design,Asymmetric aryl: 4-Cl / 4-F ISRIB,O=C(COc1ccc(F)cc1)N[C@H]1CC[C@H](NC(=O)COc2ccc(Cl)cc2)CC1,0.5,1.987,434.9,3.481,76.66,2,4,8,30
+ISRIB_Pyridyl_RDKit,ISRIB_Series,RDKit_Design,Heteroaryl core: 5-chloropyridin-2-yloxy ISRIB,O=C(COc1ccc(Cl)cn1)N[C@H]1CC[C@H](NC(=O)COc2ccc(Cl)cn2)CC1,0.5,2.426,453.33,2.785,102.44,2,6,8,30
+ISRIB_Piperidine_CHEMBL5573833,ISRIB_Series,ChEMBL5573833,Core scaffold hop: 4-aminopiperidine amide ISRIB,O=C(COc1ccc(Cl)cc1)NC1CCN(C(=O)COc2ccc(Cl)cc2)CC1,0.5,1.934,437.32,3.558,67.87,1,4,7,29
+ISRIB_Hydrazide_CHEMBL5946942,ISRIB_Series,ChEMBL5946942,Core spacer extension: aminopiperidine hydrazide,O=C(COc1ccc(Cl)cc1)NC1CCN(NC(=O)COc2ccc(Cl)cc2)CC1,0.5,2.19,452.34,3.063,79.9,2,5,8,30
+ISRIB_Truncated_CHEMBL1710054,ISRIB_Series,ChEMBL1710054,Monomeric control: truncated cyclopropyl half-ISRIB,O=C(COc1ccc(Cl)cc1)NC1CC1,0.5,1.514,225.67,1.997,38.33,1,2,4,15
+CBZ_Oxcarbazepine_Clinical,CBZ_Series,Clinical_Analog,10-keto analog (Oxcarbazepine; reduced epoxide formation),NC(=O)N1c2ccccc2CC(=O)c2ccccc21,25.0,2.158,252.27,2.642,63.4,1,2,0,19
+CBZ_Eslicarbazepine_Clinical,CBZ_Series,Clinical_Metabolite,10-hydroxy metabolite ((S)-Licarbazepine),NC(=O)N1c2ccccc2C[C@H](O)c2ccccc21,25.0,2.695,254.29,2.493,66.56,2,2,0,19
+CBZ_2OH_CHEMBL3103396,CBZ_Series,ChEMBL3103396,Aryl hydroxylation: 2-hydroxy-carbamazepine,NC(=O)N1c2ccccc2C=Cc2cc(O)ccc21,25.0,2.467,252.27,3.093,66.56,2,2,0,19
+CBZ_3OH_CHEMBL3103395,CBZ_Series,ChEMBL3103395,Aryl hydroxylation: 3-hydroxy-carbamazepine,NC(=O)N1c2ccccc2C=Cc2ccc(O)cc21,25.0,2.514,252.27,3.093,66.56,2,2,0,19
+CBZ_3F_CHEMBL3103389,CBZ_Series,ChEMBL3103389,Aryl fluorination: 3-fluoro-carbamazepine,NC(=O)N1c2ccccc2C=Cc2ccc(F)cc21,25.0,2.424,254.26,3.526,46.33,1,1,0,19
+CBZ_2Cl_CHEMBL2177627,CBZ_Series,ChEMBL2177627,Aryl chlorination: 2-chloro-carbamazepine,NC(=O)N1c2ccccc2C=Cc2cc(Cl)ccc21,25.0,2.365,270.72,4.041,46.33,1,1,0,19
+CBZ_2Me_CHEMBL3103388,CBZ_Series,ChEMBL3103388,Aryl methylation: 2-methyl-carbamazepine,Cc1ccc2c(c1)N(C(N)=O)c1ccccc1C=C2,25.0,2.382,250.3,3.696,46.33,1,1,0,19
+CBZ_Dihydro_RDKit,CBZ_Series,RDKit_Design,"Bridge saturation: 10,11-dihydro-carbamazepine",NC(=O)N1c2ccccc2CCc2ccccc21,25.0,1.952,238.29,3.002,46.33,1,1,0,18
+CBZ_Hydroxamate_RDKit,CBZ_Series,RDKit_Design,Urea -> N-hydroxyurea bioisostere on Carbamazepine,O=C(NO)N1c2ccccc2C=Cc2ccccc21,25.0,2.464,252.27,3.407,52.57,2,2,0,19

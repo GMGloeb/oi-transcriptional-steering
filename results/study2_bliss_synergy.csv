@@ -1,0 +1,9 @@
+combo_label,kind,combo_steer_z,obs_raw_steer,exp_additive_raw,bliss_synergy_raw,obs_Folding_ECM,exp_Folding_ECM,obs_TGFb_Fibrosis,exp_TGFb_Fibrosis
+Pano_Meta_CHEMBL4117802 + KD_DDIT3,drug_crispr_combo,0.7045,0.07576,0.02175,0.05401,-0.00179,-0.05361,-0.05229,-0.21614
+Pano_Meta_CHEMBL4117802 + KD_TGFBR1,drug_crispr_combo,0.6078,0.06893,0.03007,0.03886,-0.01109,-0.00101,-0.0473,-0.09074
+Pano_Meta_CHEMBL4117802 + Losartan,drug_drug_combo,2.2607,0.18054,0.20483,-0.02429,-0.02253,0.01415,-0.14962,-0.14815
+ISRIB_Pyridyl_RDKit + CBZ_Hydroxamate_RDKit,drug_drug_combo,0.8286,0.08452,0.1557,-0.07118,0.0,0.00475,-0.04826,-0.09922
+Pano_Meta_CHEMBL4117802 + KD_SFRP1,drug_crispr_combo,0.2137,0.03761,0.13894,-0.10133,-0.02038,-0.00101,-0.05004,-0.14815
+Pano_Meta_CHEMBL4117802 + ISRIB_Pyridyl_RDKit,drug_drug_combo,2.1456,0.1723,0.28506,-0.11276,0.02221,-0.00624,-0.09954,-0.19821
+ISRIB + Carbamazepine,drug_drug_combo,0.3056,0.04759,0.16927,-0.12168,0.01006,0.02975,0.0,-0.05844
+Pano_Meta_CHEMBL4117802 + Galunisertib,drug_drug_combo,0.0815,0.03176,0.22988,-0.19812,-0.02611,-0.00101,-0.05004,-0.1946

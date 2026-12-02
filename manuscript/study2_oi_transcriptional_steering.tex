@@ -1,0 +1,229 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+
+\title{\textbf{Multi-Objective Transcriptional Steering and Virtual Structure--Transcriptome Activity Relationships in Osteogenesis Imperfecta}}
+
+\author{
+  Garrett M. Gloeb\\
+  University of Nebraska Medical Center, Omaha, NE, USA
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Pharmacological intervention in Osteogenesis Imperfecta (OI) requires addressing opposing cellular failure modes simultaneously, including misfolded procollagen retention in the endoplasmic reticulum (ER), suppressed osteogenic and redox homeostasis, hyperactive transforming growth factor-$\beta$ (TGF-$\beta$) signaling, and ER-stress--driven apoptosis. Using the single-cell transcriptomic foundation model \texttt{CellGemma} (\texttt{google/cellgemma-e4b}) executed locally on Apple Silicon unified memory, we developed a three-stage multi-objective transcriptional steering and virtual structure--transcriptome activity relationship (STAR) workflow anchored on primary human \textit{COL1A1} p.G425S OI patient dermal fibroblasts (\texttt{GSE163812}). First, scoring 47 PubChem-verified compounds across a five-module OI Steering Index ($Z_{\mathrm{steer}}$) spanning ER folding/ECM remodeling, osteogenic/redox restoration, TGF-$\beta$/fibrosis suppression, apoptotic/inflammatory control, and mitochondrial housekeeping identified panobinostat ($Z_{\mathrm{steer}} = +4.3233$) as the strict non-dominated Pareto optimum, alongside mechanistically orthogonal leads ISRIB ($Z_{\mathrm{steer}} = +0.9315$, osteogenic/redox module $= +0.05044$) and carbamazepine ($Z_{\mathrm{steer}} = +0.7289$, ER-folding/ECM module $= +0.04425$). Second, \texttt{ChEMBL} similarity mining and rational RDKit medicinal chemistry edits yielded 27 canonicalized analogs (synthetic accessibility \texttt{SA Score} $1.51$--$2.70$) profiled via 45 local \texttt{CellGemma} simulations. Within the carbamazepine series, replacing the carboxamide with a hydroxamate (\texttt{CBZ\_Hydroxamate\_RDKit}, $Z_{\mathrm{steer}} = +0.9251$, $\Delta Z = +0.1962$ vs.\ parent) unlocked TGF-$\beta$/fibrosis suppression ($-0.04916$), whereas 3-position aryl substitutions (\texttt{CBZ\_3OH\_CHEMBL3103395}, $Z_{\mathrm{steer}} = -0.8343$; \texttt{CBZ\_3F\_CHEMBL3103389}, $Z_{\mathrm{steer}} = -0.7736$) inverted into profibrotic signaling. In the panobinostat series, meta-positional isomerization (\texttt{Pano\_Meta\_CHEMBL4117802}, $Z_{\mathrm{steer}} = +2.7568$) and carboxylic acid replacement (\texttt{Pano\_Acid\_CHEMBL3527526}, $Z_{\mathrm{steer}} = +2.4159$, folding/ECM $= +0.05429$) outperformed vorinostat ($+1.5346$), whereas deleting the 2-methyl indole substituent (\texttt{Pano\_DesMe\_Indole\_RDKit}, $Z_{\mathrm{steer}} = -0.4687$) abolished rescue; in the ISRIB series, core dimerization-disrupting or truncated analogs (\texttt{ISRIB\_Truncated\_CHEMBL1710054}, $-1.0896$; \texttt{ISRIB\_Piperidine\_CHEMBL5573833}, $-1.0200$; \texttt{ISRIB\_DiCN\_RDKit}, $-1.1058$) lost activity. Third, combinatorial profiling against \textit{425S}-conditioned CRISPR knockdowns revealed positive non-additive Bliss buffering when pairing \texttt{Pano\_Meta\_CHEMBL4117802} with \textit{DDIT3} knockdown ($\Delta_{\mathrm{Bliss}} = +0.05401$, attenuating the \textit{CXCL8}/\textit{IL1B} burst) or \textit{TGFBR1} knockdown ($\Delta_{\mathrm{Bliss}} = +0.03886$), and a super-additive ER-folding induction when pairing \texttt{Pano\_Meta\_CHEMBL4117802} with \texttt{ISRIB\_Pyridyl\_RDKit} ($+0.02221$ observed vs.\ $-0.00624$ expected). STRING and Reactome analyses confirmed enrichment of Golgi/secretory trafficking compartments (\texttt{GOCC:0005794}, $\mathrm{FDR} = 0.014$; \texttt{GOCC:0070062}, $\mathrm{FDR} = 0.0015$) and mitochondrial RNA regulation (\texttt{R-HSA-9837092}, $\mathrm{FDR} = 0.0461$). These results demonstrate that patient-conditioned foundation models encode fine-grained chemical structure--activity sensitivity applicable to virtual lead optimization in skeletal proteostasis disorders.
+\end{abstract}
+
+\section{Introduction}
+Therapeutic discovery for Osteogenesis Imperfecta (OI) presents a multi-objective control challenge. Pathogenic variants in \textit{COL1A1}/\textit{COL1A2} or recessive procollagen-processing genes impair triple-helix assembly, trapping mutant procollagen in the endoplasmic reticulum (ER) and provoking chronic ER proteotoxicity, maladaptive integrated stress response (ISR) signaling, and osteoblast or fibroblast apoptosis \citep{lim2017oi,farhan2026proteostasis,dichiara2021gse163812}. Simultaneously, structurally compromised extracellular matrix (ECM) liberates latent transforming growth factor-$\beta$ (TGF-$\beta$), promoting SMAD2/3 fibrotic activation and abnormal bone turnover \citep{song2022tgfb}. Single-pathway interventions therefore risk partial or antagonistic remodeling: ER-chaperone stimulation alone may leave profibrotic TGF-$\beta$ activity unchecked, whereas isolated TGF-$\beta$ or transcriptional blockade without folding support risks cellular stress or matrix depletion.
+
+Preclinical evidence across neighboring fields indicates complementary entry points into this circuit. Carbamazepine enhances proteostasis and trabecular bone parameters in OI mouse models via autophagy and ER chaperone induction \citep{blank2022carbamazepine}. Small-molecule integrated stress response inhibitor (ISRIB) variants allosterically stabilize decameric eIF2B to restore protein synthesis under phosphorylated eIF2$\alpha$ stress \citep{costamattioli2020isr,zyryanova2021isrib}, while pan-histone deacetylase (HDAC) inhibitors such as panobinostat and vorinostat ameliorate protein-folding defects in cystic fibrosis (\textit{CFTR}) \citep{hutt2019hdac_cftr} and reprogram profibrotic human fibroblasts \citep{khanna2024hdac_fibroblasts}. However, it remains unclear whether SMILES-conditioned transcriptomic foundation models such as \texttt{CellGemma} (\texttt{google/cellgemma-e4b}) \citep{cellgemma2026} resolve chemical structure--activity relationships (SAR) finely enough to optimize warheads, ring substituents, and linker stereochemistry directly atop primary human OI transcriptomes, or how dual-drug and drug--CRISPR perturbations interact when co-conditioned on a diseased patient baseline.
+
+To test this, we implemented a three-stage multi-objective transcriptional steering and virtual medicinal chemistry workflow executed locally on Apple Silicon unified memory. Anchoring all evaluations on primary human \textit{COL1A1} p.G425S OI patient dermal fibroblasts (\texttt{GSE163812}) \citep{dichiara2021gse163812}, we first defined a five-module Pareto steering index across 47 baseline compounds, next evaluated 27 \texttt{ChEMBL} neighbors and RDKit bioisosteres across three structural series (HDAC inhibitors, ISRIB derivatives, and carbamazepine analogs), and finally quantified stochastic stability and non-additive Bliss synergy across dual-drug and drug--CRISPR combinations.
+
+\section{Methods}
+
+\subsection{Multi-Objective OI Steering Index and Pareto Analysis}
+In Stage~1, 47 PubChem-verified compounds spanning seven therapeutic classes were evaluated on the primary \textit{COL1A1} p.G425S OI patient dermal fibroblast baseline (\texttt{GSE163812}, \texttt{425S+GFP} mean counts scaled to \texttt{target\_sum} $= 2,200.0$ for the \texttt{tahoe} decoder) using a five-module Multi-Objective OI Steering Index (\texttt{scripts/study2\_stage1\_pareto.py}). Curated modules comprised \texttt{Folding\_ECM\_Up} (19 genes: \textit{P4HB}, \textit{P3H1}, \textit{CRTAP}, \textit{FKBP10}, \textit{PLOD2}, \textit{SERPINH1}, \textit{HSPA5}, \textit{HSP90B1}, \textit{DNAJB9}, \textit{CALR}, \textit{CANX}, \textit{HYOU1}, \textit{PDIA4}, \textit{SQSTM1}, \textit{P4HA1}, \textit{COL1A1}, \textit{COL1A2}, \textit{COL6A1}, \textit{COL6A2}), \texttt{Osteo\_Redox\_Up} (15 genes: \textit{RUNX2}, \textit{SP7}, \textit{ALPL}, \textit{BGLAP}, \textit{SPP1}, \textit{CTNNB1}, \textit{LRP5}, \textit{TNFRSF11B}, \textit{GPX4}, \textit{SLC7A11}, \textit{NFE2L2}, \textit{NFE2L1}, \textit{TXNRD1}, \textit{SUCO}, \textit{EIF1}), \texttt{TGFb\_Fibrosis\_Axis} (12 genes: \textit{TGFBR1}, \textit{TGFBR2}, \textit{SMAD3}, \textit{SMAD2}, \textit{SERPINE1}, \textit{CCN2}, \textit{POSTN}, \textit{ACTA2}, \textit{SPARC}, \textit{TIMP1}, \textit{IGFBP5}, \textit{COL11A1}), \texttt{Apoptotic\_Inflamm\_Axis} (11 genes: \textit{DDIT3}, \textit{ATF4}, \textit{PPP1R15A}, \textit{TRIB3}, \textit{IL6}, \textit{CCL2}, \textit{IL33}, \textit{TNF}, \textit{IL1B}, \textit{SFRP1}, \textit{TNFSF11}), and \texttt{Mito\_Housekeeping\_Axis} (10 genes: \textit{MT-CO1}, \textit{MT-CO2}, \textit{MT-CO3}, \textit{MT-ATP6}, \textit{MT-ND1}, \textit{MT-ND4}, \textit{EEF2}, \textit{EEF1A1}, \textit{RPLP1}, \textit{RPS3}).
+
+For any predicted signed residual vector $v$, module means $\mu_m(v)$ were combined into a scalar steering score:
+\begin{equation}
+\begin{split}
+S_{\mathrm{steer}}(v) &= 1.5\,\mu_{\mathrm{Folding/ECM}}(v) + 1.0\,\mu_{\mathrm{Osteo/Redox}}(v) - 1.5\,\mu_{\mathrm{TGFb/Fibrosis}}(v) \\
+&\quad - 1.0\,\mu_{\mathrm{Apop/Inflamm}}(v) - 0.5\,\max\!\big(0, -\mu_{\mathrm{Mito}}(v)\big),
+\end{split}
+\end{equation}
+and projected onto pro-anabolic ($x = 1.5\,\mu_{\mathrm{Folding/ECM}} + 1.0\,\mu_{\mathrm{Osteo/Redox}}$) versus anti-catabolic ($y = -1.5\,\mu_{\mathrm{TGFb/Fibrosis}} - 1.0\,\mu_{\mathrm{Apop/Inflamm}}$) Pareto coordinates. To suppress shared fibroblast background shifts while retaining absolute module signs, each Stage~1 perturbation was evaluated both as a raw residual ($v_{\mathrm{raw}}$) and after cohort mean-centering ($v_{\mathrm{cent}} = v_{\mathrm{raw}} - \bar{v}_{\mathrm{47drugs}}$), with the composite metric $Z_{\mathrm{steer}}$ defined as the mean of raw and centered $Z$-scores referenced to the 47-drug Stage~1 distribution.
+
+\subsection{\texttt{ChEMBL} Similarity Mining and RDKit Bioisostere Library}
+In Stage~2, three mechanistically distinct Stage~1 leads---panobinostat ($Z_{\mathrm{steer}} = +4.3233$), ISRIB ($Z_{\mathrm{steer}} = +0.9315$), and carbamazepine ($Z_{\mathrm{steer}} = +0.7289$)---were queried via the ChEMBL REST API (\texttt{ChEMBL~37}) for neighbors with at least 50\% Tanimoto similarity (\texttt{scripts/study2\_build\_analog\_library.py}). Curated ChEMBL analogs were paired with hypothesis-driven RDKit edits, canonicalized, and audited for Crippen $\log P$, topological polar surface area (TPSA), molecular weight (MW), and Ertl synthetic accessibility (\texttt{SA Score}).
+
+The resulting 27-compound library comprised nine \texttt{HDACi\_Series} analogs ($0.5~\mu$M) testing warhead replacements (carboxylic acid \texttt{Pano\_Acid\_CHEMBL3527526}, carboxamide \texttt{Pano\_Amide\_CHEMBL3527525}, acylhydrazide \texttt{Pano\_Hydrazide\_CHEMBL4597357}, and benzamide \texttt{Pano\_Benzamide\_Hybrid\_RDKit}), meta-linker positional isomerization (\texttt{Pano\_Meta\_CHEMBL4117802}), indole cap modifications (5-fluoroindole \texttt{Pano\_5F\_Indole\_RDKit} and des-methyl indole \texttt{Pano\_DesMe\_Indole\_RDKit}), and vorinostat comparators (\texttt{Vori\_Biphenyl\_CHEMBL512644}, \texttt{Vori\_C6\_CHEMBL185013}). Nine \texttt{ISRIB\_Series} analogs ($1.0~\mu$M) evaluated symmetrical and asymmetrical aryl substitutions (\texttt{ISRIB\_DiFluoro\_RDKit}, \texttt{ISRIB\_DiCF3\_RDKit}, \texttt{ISRIB\_DiOMe\_RDKit}, \texttt{ISRIB\_DiCN\_RDKit}, \texttt{ISRIB\_Asym\_Cl\_F\_RDKit}, \texttt{ISRIB\_Pyridyl\_RDKit}), core hops (\texttt{ISRIB\_Piperidine\_CHEMBL5573833}, \texttt{ISRIB\_Hydrazide\_CHEMBL5946942}), and a truncated half-molecule control (\texttt{ISRIB\_Truncated\_CHEMBL1710054}). Nine \texttt{CBZ\_Series} analogs ($10.0~\mu$M) comprised clinical derivatives (\texttt{CBZ\_Oxcarbazepine\_Clinical}, \texttt{CBZ\_Eslicarbazepine\_Clinical}), 2- and 3-position aryl edits from ChEMBL (\texttt{CBZ\_2OH\_CHEMBL3103396}, \texttt{CBZ\_2Cl\_CHEMBL2177627}, \texttt{CBZ\_2Me\_CHEMBL3103388}, \texttt{CBZ\_3OH\_CHEMBL3103395}, \texttt{CBZ\_3F\_CHEMBL3103389}), dihydro-azepine saturation (\texttt{CBZ\_Dihydro\_RDKit}), and a chimeric carbamazepine-hydroxamate hybrid (\texttt{CBZ\_Hydroxamate\_RDKit}).
+
+\subsection{Local Inference, Patient-Conditioned CRISPR Anchors, and Bliss Synergy}
+All 45 Stage~2 and Stage~3 perturbations were executed locally via \texttt{scripts/run\_study2\_steering.py} using \texttt{google/cellgemma-e4b} in \texttt{bfloat16} MPS precision on Apple Silicon. These runs encompassed 27 deterministic ($T = 0.0$) analog inferences on the \textit{425S} patient fibroblast baseline (\texttt{tahoe} decoder); 6 stochastic replicates ($T = 0.7$, seeds 101 and 202) for the top analog from each series (\texttt{Pano\_Meta\_CHEMBL4117802}, \texttt{ISRIB\_Pyridyl\_RDKit}, \texttt{CBZ\_Hydroxamate\_RDKit}); 4 single-gene CRISPR knockdowns (\textit{TGFBR1}, \textit{DDIT3}, \textit{SFRP1}, \textit{HDAC1}) formatted with official \texttt{kg\_sentences.json} strings and conditioned atop the \textit{425S} state (\texttt{rpe1} decoder, \texttt{target\_sum} $= 12,800.0$); and 8 combinatorial perturbations comprising 5 dual-drug cocktails (\texttt{tahoe} decoder) and 3 multi-modal drug-plus-CRISPR pairings (\texttt{rpe1} decoder).
+
+For each combination $A+B$, non-additive Bliss-like transcriptional synergy on the raw steering score was quantified (\texttt{scripts/study2\_synergy\_and\_triangulation.py}) relative to the additive expectation of single perturbations ($\Delta_{\mathrm{Bliss}} = S_{\mathrm{steer}}(A+B) - [S_{\mathrm{steer}}(A) + S_{\mathrm{steer}}(B)]$), alongside module-level deviations. Union upregulated and downregulated gene sets across the top Stage~2 analogs were evaluated for Reactome pathway and STRING functional compartment enrichment (taxon \texttt{9606}).
+
+\section{Results}
+
+\subsection{Stage~1: Multi-Objective Pareto Frontier Across 47 Baseline Compounds}
+Projection of the 47 baseline drugs onto the cohort-centered pro-anabolic versus anti-catabolic plane resolved distinct therapeutic trade-offs (Figure~\ref{fig:s2_fig1}A--B; Table~\ref{tab:stage1_top}). Panobinostat ($Z_{\mathrm{steer}} = +4.3233$, $S_{\mathrm{raw}} = +0.33133$) represented the sole strict non-dominated Pareto optimum under both raw and centered projections, pairing \texttt{Folding\_ECM\_Up} induction ($+0.07274$) with \texttt{TGFb\_Fibrosis\_Axis} repression ($-0.14815$) and zero \texttt{Apoptotic\_Inflamm\_Axis} elevation. Bortezomib ranked second ($Z_{\mathrm{steer}} = +2.1661$) via deep TGF-$\beta$ repression ($-0.14596$), though with negative \texttt{Folding\_ECM\_Up} shift ($-0.02664$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/s2_fig1_pareto_frontier.pdf}
+    \caption{Multi-objective OI transcriptional steering Pareto frontier across 47 baseline drugs (\texttt{GSE163812} \textit{COL1A1} p.G425S patient fibroblast). (A) Cohort-centered pro-folding/osteo-redox steering ($x$-axis) versus anti-TGF-$\beta$/anti-apoptotic steering ($y$-axis), colored by therapeutic class. Panobinostat occupies the upper-right Pareto optimum, while carbamazepine, entinostat, and ISRIB populate distinct orthogonal quadrants. (B) Top 18 baseline compounds ranked by composite steering index $Z_{\mathrm{steer}}$.}
+    \label{fig:s2_fig1}
+\end{figure}
+
+In contrast, two non-epigenetic cross-field leads occupied the pro-anabolic quadrant: ISRIB ($Z_{\mathrm{steer}} = +0.9315$) produced the highest raw \texttt{Osteo\_Redox\_Up} gain ($+0.05044$) paired with moderate TGF-$\beta$ suppression ($-0.05844$), whereas carbamazepine ($Z_{\mathrm{steer}} = +0.7289$) elevated \texttt{Folding\_ECM\_Up} ($+0.04425$) and \texttt{Osteo\_Redox\_Up} ($+0.02859$) without altering \texttt{TGFb\_Fibrosis\_Axis} ($0.00000$). Standard OI comparators losartan ($Z_{\mathrm{steer}} = -0.5113$) and 4-phenylbutyrate ($Z_{\mathrm{steer}} = -0.8382$), along with the negative probe ceapin-A7 ($Z_{\mathrm{steer}} = -0.2823$), scored below zero.
+
+\begin{table}[H]
+\centering
+\caption{Stage~1 leading steering candidates and clinical comparators on the OI \textit{425S} fibroblast baseline (\texttt{tahoe} decoder, 47-drug reference distribution).}
+\label{tab:stage1_top}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Drug} & \textbf{Cross-Field Class} & \textbf{$Z_{\mathrm{steer}}$} & \textbf{$S_{\mathrm{raw}}$} & \textbf{Folding/ECM} & \textbf{Osteo/Redox} & \textbf{TGF-$\beta$/Fibrosis} & \textbf{Apop/Inflamm} \\
+\midrule
+Panobinostat & Epigenetic / Chromatin & $+4.3233$ & $+0.33133$ & $+0.07274$ & $0.00000$ & $-0.14815$ & $0.00000$ \\
+Bortezomib & Autophagy / Proteostasis & $+2.1661$ & $+0.17898$ & $-0.02664$ & $0.00000$ & $-0.14596$ & $0.00000$ \\
+Bardoxolone methyl & Metabolism / Redox / Ferroptosis & $+1.5974$ & $+0.13391$ & $0.00000$ & $+0.01224$ & $-0.09965$ & $+0.01814$ \\
+Vorinostat & Epigenetic / Chromatin & $+1.5346$ & $+0.13438$ & $0.00000$ & $0.00000$ & $-0.08959$ & $0.00000$ \\
+Trametinib & Metabolism / Redox / Ferroptosis & $+1.1977$ & $+0.10482$ & $+0.01335$ & $+0.01259$ & $-0.05836$ & $0.00000$ \\
+ISRIB & ER Chaperone / UPR & $+0.9315$ & $+0.09179$ & $-0.01450$ & $+0.05044$ & $-0.05844$ & $+0.02455$ \\
+Ixazomib & Autophagy / Proteostasis & $+0.8948$ & $+0.08920$ & $+0.04202$ & $+0.02617$ & $0.00000$ & $0.00000$ \\
+Entinostat & Epigenetic / Chromatin & $+0.7296$ & $+0.07753$ & $+0.05169$ & $0.00000$ & $0.00000$ & $0.00000$ \\
+Carbamazepine & Autophagy / Proteostasis & $+0.7289$ & $+0.07748$ & $+0.04425$ & $+0.02859$ & $0.00000$ & $+0.01749$ \\
+Raloxifene & Wnt / Bone Anabolic & $+0.6808$ & $+0.07409$ & $-0.05659$ & $+0.01292$ & $-0.09737$ & $0.00000$ \\
+\midrule
+Galunisertib (comparator) & TGF-$\beta$ / Fibrosis / RAAS & $-0.1565$ & $+0.00918$ & $0.00000$ & $-0.01043$ & $-0.04645$ & $-0.00181$ \\
+Ceapin-A7 (probe) & ER Chaperone / UPR & $-0.2823$ & $+0.00607$ & $-0.01277$ & $0.00000$ & $-0.02971$ & $+0.01934$ \\
+Losartan (OI std.) & TGF-$\beta$ / Fibrosis / RAAS & $-0.5113$ & $-0.01587$ & $+0.01516$ & $-0.01127$ & $0.00000$ & $0.00000$ \\
+4-Phenylbutyrate (OI std.) & ER Chaperone / UPR & $-0.8382$ & $-0.03319$ & $-0.01650$ & $+0.01774$ & $+0.01746$ & $0.00000$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Stage~2: Virtual Structure--Transcriptome Activity Relationships Across Three Scaffolds}
+Evaluating 27 canonicalized \texttt{ChEMBL} and RDKit analogs demonstrated that \texttt{CellGemma} resolves fine chemical substitutions across all three scaffolds, with every analog remaining synthetically accessible (\texttt{SA Score} $1.514$--$2.695$; Figures~\ref{fig:s2_fig2}--\ref{fig:s2_fig3}, Table~\ref{tab:stage2_sar}).
+
+Within the carbamazepine series, replacing the primary carboxamide with a zinc-chelating hydroxamate warhead (\texttt{CBZ\_Hydroxamate\_RDKit}, $Z_{\mathrm{steer}} = +0.9251$, $\Delta Z = +0.1962$ vs.\ parent; \texttt{SA Score} $= 2.464$, $\mathrm{cLogP} = 3.407$, $\mathrm{TPSA} = 52.57$~\AA$^2$) surpassed parent carbamazepine by retaining osteo/redox induction ($+0.02873$) and mild folding support ($+0.00998$) while introducing \texttt{TGFb\_Fibrosis\_Axis} suppression ($-0.04916$ vs.\ $0.00000$), upregulating \textit{VEGFA}, \textit{PPP1R15A}, and \textit{APLP2} while repressing \textit{RHOA} and \textit{TIMP1}. Substitutions at the 2-position of the dibenzazepine ring (\texttt{CBZ\_2OH\_CHEMBL3103396}, $Z_{\mathrm{steer}} = +0.3927$, \texttt{Folding\_ECM\_Up} $= +0.03567$; \texttt{CBZ\_2Cl\_CHEMBL2177627}, $Z_{\mathrm{steer}} = +0.3600$, \texttt{Folding\_ECM\_Up} $= +0.04578$) preserved pro-folding activity, whereas shifting hydroxyl or fluorine groups to the adjacent 3-position reversed steering into negative profibrotic territory (\texttt{CBZ\_3F\_CHEMBL3103389}, $Z_{\mathrm{steer}} = -0.7736$; \texttt{CBZ\_3OH\_CHEMBL3103395}, $Z_{\mathrm{steer}} = -0.8343$, $\Delta Z = -1.5632$, elevating \texttt{TGFb\_Fibrosis\_Axis} to $+0.02203$ and $+0.02259$).
+
+Within the HDACi series, meta-linker positional isomerization (\texttt{Pano\_Meta\_CHEMBL4117802}, $Z_{\mathrm{steer}} = +2.7568$, maintaining \texttt{TGFb\_Fibrosis\_Axis} repression $= -0.14815$, downregulating \textit{SPARC}, \textit{ACTA2}, \textit{IGFBP5}, and \textit{COL1A2} while inducing \textit{STC1}, \textit{SDC4}, and \textit{SQSTM1}), carboxylic acid substitution (\texttt{Pano\_Acid\_CHEMBL3527526}, $Z_{\mathrm{steer}} = +2.4159$, retaining \texttt{Folding\_ECM\_Up} $= +0.05429$), and 5-fluoroindole capping (\texttt{Pano\_5F\_Indole\_RDKit}, $Z_{\mathrm{steer}} = +1.7746$) all exceeded vorinostat ($+1.5346$). Substituting weaker warheads (hydrazide $+1.1698$, carboxamide $+1.0853$, benzamide $+0.2489$) progressively diminished efficacy, and deleting the 2-methyl substituent on the indole ring (\texttt{Pano\_DesMe\_Indole\_RDKit}) eliminated rescue ($Z_{\mathrm{steer}} = -0.4687$, $\Delta Z = -4.7920$ vs.\ parent) and abolished \texttt{TGFb\_Fibrosis\_Axis} suppression ($0.00000$).
+
+Within the ISRIB series, N-pyridyl substitution (\texttt{ISRIB\_Pyridyl\_RDKit}, $Z_{\mathrm{steer}} = +0.5430$, \texttt{TGFb\_Fibrosis\_Axis} $= -0.05006$), symmetrical dimethoxy (\texttt{ISRIB\_DiOMe\_RDKit}, $+0.4881$), bis-trifluoromethyl (\texttt{ISRIB\_DiCF3\_RDKit}, $+0.3717$), and asymmetrical Cl/F substitution (\texttt{ISRIB\_Asym\_Cl\_F\_RDKit}, $+0.3544$, \texttt{Osteo\_Redox\_Up} $= +0.04686$) maintained positive steering. By contrast, polar terminal nitriles (\texttt{ISRIB\_DiCN\_RDKit}, $\mathrm{TPSA} = 124.24$~\AA$^2$, $Z_{\mathrm{steer}} = -1.1058$), hopping the trans-cyclohexane core to aminopiperidine (\texttt{ISRIB\_Piperidine\_CHEMBL5573833}, $-1.0200$), or truncating to a monomeric half-molecule (\texttt{ISRIB\_Truncated\_CHEMBL1710054}, $\mathrm{MW} = 225.67$, $-1.0896$) abolished activity, consistent with structural requirements for symmetrical eIF2B decamer stabilization \citep{zyryanova2021isrib}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/s2_fig2_virtual_sar_landscape.pdf}
+    \caption{Virtual Structure--Transcriptome Activity Relationships (STAR) across 27 \texttt{ChEMBL} and RDKit analogs. (A) Panobinostat and vorinostat warhead, linker, and cap SAR illustrating activity loss upon 2-methyl indole deletion (\texttt{Pano\_DesMe\_Indole\_RDKit}, $Z_{\mathrm{steer}} = -0.4687$) and retention of steering by \texttt{Pano\_Meta\_CHEMBL4117802} ($+2.7568$) and \texttt{Pano\_Acid\_CHEMBL3527526} ($+2.4159$). (B) ISRIB bis-glycolamide SAR showing sensitivity to truncation, core scaffold hopping, and polar nitrile substitution. (C) Carbamazepine SAR identifying chimeric \texttt{CBZ\_Hydroxamate\_RDKit} ($+0.9251$) and 2- vs.\ 3-position regioselective cliffs.}
+    \label{fig:s2_fig2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/s2_fig3_star_physicochemical.pdf}
+    \caption{Multi-parameter Structure--Transcriptome--Property Relationships across the 27 curated analogs. OI Steering $Z$-score plotted against RDKit synthetic accessibility ((A), \texttt{SA Score} $1.51$--$2.70$), calculated lipophilicity ((B), $\mathrm{cLogP}$), and topological polar surface area ((C), TPSA). Lead analogs occupy standard oral medicinal-chemistry ranges ($\mathrm{SA} < 2.5$, $\mathrm{cLogP} \approx 2.7$--$3.9$, $\mathrm{TPSA} < 105$~\AA$^2$).}
+    \label{fig:s2_fig3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Virtual STAR summary across all 27 \texttt{ChEMBL} and RDKit analogs on the OI \textit{425S} fibroblast baseline, with $\Delta Z$ computed relative to each family's Stage~1 parent (panobinostat, ISRIB, or carbamazepine).}
+\label{tab:stage2_sar}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Family} & \textbf{Analog} & \textbf{Source} & \textbf{$Z_{\mathrm{steer}}$} & \textbf{$\Delta Z$ (Parent)} & \textbf{Folding/ECM} & \textbf{TGF-$\beta$} & \textbf{SA Score} & \textbf{cLogP / TPSA} \\
+\midrule
+CBZ\_Series & \texttt{CBZ\_Hydroxamate\_RDKit} & \texttt{RDKit\_Design} & $+0.9251$ & $+0.1962$ & $+0.00998$ & $-0.04916$ & $2.464$ & $3.41$ / $52.57$ \\
+CBZ\_Series & \texttt{CBZ\_2OH\_CHEMBL3103396} & \texttt{ChEMBL3103396} & $+0.3927$ & $-0.3362$ & $+0.03567$ & $0.00000$ & $2.467$ & $3.09$ / $66.56$ \\
+CBZ\_Series & \texttt{CBZ\_2Cl\_CHEMBL2177627} & \texttt{ChEMBL2177627} & $+0.3600$ & $-0.3689$ & $+0.04578$ & $0.00000$ & $2.365$ & $4.04$ / $46.33$ \\
+CBZ\_Series & \texttt{CBZ\_Oxcarbazepine\_Clinical} & \texttt{Clinical\_Analog} & $+0.0425$ & $-0.6864$ & $+0.02339$ & $0.00000$ & $2.158$ & $2.64$ / $63.40$ \\
+CBZ\_Series & \texttt{CBZ\_Dihydro\_RDKit} & \texttt{RDKit\_Design} & $+0.0284$ & $-0.7005$ & $+0.01796$ & $0.00000$ & $1.952$ & $3.00$ / $46.33$ \\
+CBZ\_Series & \texttt{CBZ\_Eslicarbazepine\_Clinical} & \texttt{Clinical\_Metabolite} & $-0.1143$ & $-0.8432$ & $+0.02248$ & $0.00000$ & $2.695$ & $2.49$ / $66.56$ \\
+CBZ\_Series & \texttt{CBZ\_2Me\_CHEMBL3103388} & \texttt{ChEMBL3103388} & $-0.2234$ & $-0.9523$ & $+0.03731$ & $+0.01552$ & $2.382$ & $3.70$ / $46.33$ \\
+CBZ\_Series & \texttt{CBZ\_3F\_CHEMBL3103389} & \texttt{ChEMBL3103389} & $-0.7736$ & $-1.5025$ & $+0.01044$ & $+0.02203$ & $2.424$ & $3.53$ / $46.33$ \\
+CBZ\_Series & \texttt{CBZ\_3OH\_CHEMBL3103395} & \texttt{ChEMBL3103395} & $-0.8343$ & $-1.5632$ & $+0.00813$ & $+0.02259$ & $2.514$ & $3.09$ / $66.56$ \\
+\midrule
+HDACi\_Series & \texttt{Pano\_Meta\_CHEMBL4117802} & \texttt{ChEMBL4117802} & $+2.7568$ & $-1.5665$ & $-0.00101$ & $-0.14815$ & $2.330$ & $3.33$ / $77.15$ \\
+HDACi\_Series & \texttt{Pano\_Acid\_CHEMBL3527526} & \texttt{ChEMBL3527526} & $+2.4159$ & $-1.9074$ & $+0.05429$ & $-0.08008$ & $2.146$ & $3.91$ / $65.12$ \\
+HDACi\_Series & \texttt{Pano\_5F\_Indole\_RDKit} & \texttt{RDKit\_Design} & $+1.7746$ & $-2.5487$ & $+0.00135$ & $-0.09954$ & $2.375$ & $3.47$ / $77.15$ \\
+HDACi\_Series & \texttt{Pano\_Hydrazide\_CHEMBL4597357} & \texttt{ChEMBL4597357} & $+1.1698$ & $-3.1535$ & $+0.00408$ & $-0.09965$ & $2.430$ & $3.42$ / $60.16$ \\
+HDACi\_Series & \texttt{Pano\_Amide\_CHEMBL3527525} & \texttt{ChEMBL3527525} & $+1.0853$ & $-3.2380$ & $-0.01118$ & $-0.09954$ & $2.239$ & $3.31$ / $70.91$ \\
+HDACi\_Series & \texttt{Vori\_Biphenyl\_CHEMBL512644} & \texttt{ChEMBL512644} & $+0.8270$ & $-3.4963$ & $0.00000$ & $-0.04405$ & $1.772$ & $4.14$ / $78.43$ \\
+HDACi\_Series & \texttt{Pano\_Benzamide\_Hybrid\_RDKit} & \texttt{RDKit\_Design} & $+0.2489$ & $-4.0744$ & $-0.00909$ & $-0.05229$ & $2.293$ & $5.04$ / $82.94$ \\
+HDACi\_Series & \texttt{Vori\_C6\_CHEMBL185013} & \texttt{ChEMBL185013} & $+0.0091$ & $-4.3142$ & $0.00000$ & $-0.04684$ & $1.665$ & $2.08$ / $78.43$ \\
+HDACi\_Series & \texttt{Pano\_DesMe\_Indole\_RDKit} & \texttt{RDKit\_Design} & $-0.4687$ & $-4.7920$ & $-0.00473$ & $0.00000$ & $2.162$ & $3.02$ / $77.15$ \\
+\midrule
+ISRIB\_Series & \texttt{ISRIB\_Pyridyl\_RDKit} & \texttt{RDKit\_Design} & $+0.5430$ & $-0.3885$ & $-0.00523$ & $-0.05006$ & $2.426$ & $2.79$ / $102.44$ \\
+ISRIB\_Series & \texttt{ISRIB\_DiOMe\_RDKit} & \texttt{RDKit\_Design} & $+0.4881$ & $-0.4434$ & $0.00000$ & $-0.04826$ & $1.975$ & $2.71$ / $95.12$ \\
+ISRIB\_Series & \texttt{ISRIB\_DiCF3\_RDKit} & \texttt{RDKit\_Design} & $+0.3717$ & $-0.5598$ & $-0.00164$ & $-0.05051$ & $2.273$ & $4.73$ / $76.66$ \\
+ISRIB\_Series & \texttt{ISRIB\_Asym\_Cl\_F\_RDKit} & \texttt{RDKit\_Design} & $+0.3544$ & $-0.5771$ & $-0.02826$ & $-0.04871$ & $1.987$ & $3.48$ / $76.66$ \\
+ISRIB\_Series & \texttt{ISRIB\_DiFluoro\_RDKit} & \texttt{RDKit\_Design} & $+0.1941$ & $-0.7374$ & $-0.01678$ & $-0.05096$ & $1.991$ & $2.97$ / $76.66$ \\
+ISRIB\_Series & \texttt{ISRIB\_Hydrazide\_CHEMBL5946942} & \texttt{ChEMBL5946942} & $+0.0069$ & $-0.9246$ & $-0.03083$ & $-0.05574$ & $2.190$ & $3.06$ / $79.90$ \\
+ISRIB\_Series & \texttt{ISRIB\_Piperidine\_CHEMBL5573833} & \texttt{ChEMBL5573833} & $-1.0200$ & $-1.9515$ & $-0.02944$ & $0.00000$ & $1.934$ & $3.56$ / $67.87$ \\
+ISRIB\_Series & \texttt{ISRIB\_Truncated\_CHEMBL1710054} & \texttt{ChEMBL1710054} & $-1.0896$ & $-2.0211$ & $-0.03287$ & $0.00000$ & $1.514$ & $2.00$ / $38.33$ \\
+ISRIB\_Series & \texttt{ISRIB\_DiCN\_RDKit} & \texttt{RDKit\_Design} & $-1.1058$ & $-2.0373$ & $0.00000$ & $+0.01638$ & $2.245$ & $2.43$ / $124.24$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Stage~3: Stochastic Stability, Multi-Modal Buffering, and Bliss Synergy}
+Under stochastic sampling ($T = 0.7$, $n = 2$ seeds; Figure~\ref{fig:s2_fig4}A), \texttt{Pano\_Meta\_CHEMBL4117802} maintained high steering scores ($Z_{\mathrm{steer}} = +4.0041$ and $+2.0068$; mean $+3.0055$), including reproducible \texttt{Folding\_ECM\_Up} induction ($+0.05771$ and $+0.01228$, enriching \textit{HSPA5} and \textit{CALR} in seed~101) alongside \texttt{TGFb\_Fibrosis\_Axis} repression ($-0.14815$ and $-0.09954$). By contrast, \texttt{ISRIB\_Pyridyl\_RDKit} ($+0.0052$, $+0.1999$) and \texttt{CBZ\_Hydroxamate\_RDKit} ($+0.3460$, $-0.1295$) varied around neutrality under stochastic decoding, identifying \texttt{Pano\_Meta\_CHEMBL4117802} as the most consistent scaffold for combination profiling.
+
+Conditioned directly atop the \textit{425S} patient fibroblast baseline (\texttt{rpe1} decoder; Figure~\ref{fig:s2_fig4}B--C), single-gene CRISPR knockdowns of \textit{DDIT3} ($Z_{\mathrm{steer}} = -2.8742$), \textit{TGFBR1} ($-2.7564$), \textit{SFRP1} ($-1.2149$), and \textit{HDAC1} ($-0.9603$) triggered adverse compensatory shifts: \textit{DDIT3} ablation elevated inflammatory cytokines (\textit{CXCL8}, \textit{IL1B}, \textit{PTGS2}, \textit{CXCL3}; \texttt{Apoptotic\_Inflamm\_Axis} $= +0.17718$) alongside \textit{COL1A2} and \textit{SPARC} loss, whereas \textit{TGFBR1} ablation increased \textit{SMAD3} and depleted osteoprotegerin (\textit{TNFRSF11B}; \texttt{TGFb\_Fibrosis\_Axis} $= +0.05741$). Co-conditioning \texttt{Pano\_Meta\_CHEMBL4117802} with genetic knockdowns demonstrated positive non-additive Bliss buffering (Table~\ref{tab:stage3_synergy}): pairing \texttt{Pano\_Meta\_CHEMBL4117802} with \textit{DDIT3} knockdown elevated raw steering from an additive expectation of $+0.02175$ to $+0.07576$ ($\Delta_{\mathrm{Bliss}} = +0.05401$; $Z_{\mathrm{steer}} = +0.7045$), eliminating the \textit{CXCL8}/\textit{IL1B} inflammatory burst (\texttt{Apoptotic\_Inflamm\_Axis} reduced from $+0.17718$ to $0.00000$) while preserving \textit{STC1}, \textit{MYH9}, \textit{SDC4}, and \textit{CRISPLD2}. Similarly, \texttt{Pano\_Meta\_CHEMBL4117802 + KD\_TGFBR1} yielded $\Delta_{\mathrm{Bliss}} = +0.03886$ ($S_{\mathrm{obs}} = +0.06893$ vs.\ $S_{\mathrm{exp}} = +0.03007$), restoring \texttt{TGFb\_Fibrosis\_Axis} to $-0.04730$ and \texttt{Apoptotic\_Inflamm\_Axis} to $-0.01462$.
+
+Among dual-drug regimens, \texttt{Pano\_Meta\_CHEMBL4117802 + Losartan} yielded the highest composite score ($Z_{\mathrm{steer}} = +2.2607$, deepening \texttt{TGFb\_Fibrosis\_Axis} to $-0.14962$), while \texttt{Pano\_Meta\_CHEMBL4117802 + ISRIB\_Pyridyl\_RDKit} ($Z_{\mathrm{steer}} = +2.1456$) induced a super-additive module shift in \texttt{Folding\_ECM\_Up}: neither analog increased \texttt{Folding\_ECM\_Up} individually ($-0.00101$ and $-0.00523$, expected sum $-0.00624$), yet their combination raised \texttt{Folding\_ECM\_Up} to $+0.02221$ ($\Delta_{\mathrm{Fold}} = +0.02845$ above additivity), inducing \textit{CALR}, \textit{STC1}, \textit{H1-0}, and \textit{CRISPLD2} alongside TGF-$\beta$ repression ($-0.09954$). Pairing two TGF-$\beta$-repressing drugs (\texttt{Pano\_Meta\_CHEMBL4117802 + Galunisertib}, $Z_{\mathrm{steer}} = +0.0815$, $\Delta_{\mathrm{Bliss}} = -0.19812$) was strongly sub-additive.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/s2_fig4_combinatorial_synergy.pdf}
+    \caption{Stage~3 stochastic stability, \textit{425S}-anchored CRISPR baselines, and combinatorial Bliss synergy. (A) Deterministic ($T=0.0$) versus stochastic ($T=0.7$, $n=2$) steering scores for top series leads. (B) Single-gene CRISPR knockdowns on the \textit{425S} patient fibroblast compared with dual-drug and analog-plus-CRISPR combinations. (C) Five-module mean residual heatmap illustrating inflammatory attenuation under \texttt{Pano\_Meta + KD\_DDIT3}, TGF-$\beta$ reversal under \texttt{Pano\_Meta + KD\_TGFBR1}, and positive \texttt{Folding\_ECM\_Up} induction ($+0.02221$) under \texttt{Pano\_Meta\_CHEMBL4117802 + ISRIB\_Pyridyl\_RDKit}.}
+    \label{fig:s2_fig4}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Stage~3 Bliss combinatorial synergy across dual-drug and multi-modal drug--CRISPR perturbations, comparing observed module shifts against linear additivity.}
+\label{tab:stage3_synergy}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Combination} & \textbf{Modality} & \textbf{$Z_{\mathrm{steer}}$} & \textbf{$S_{\mathrm{obs}}$} & \textbf{$S_{\mathrm{exp}}$} & \textbf{$\Delta_{\mathrm{Bliss}}$} & \textbf{Obs / Exp Fold} & \textbf{Obs / Exp TGF-$\beta$} \\
+\midrule
+\texttt{Pano\_Meta + KD\_DDIT3} & Drug + CRISPR & $+0.7045$ & $+0.07576$ & $+0.02175$ & $+0.05401$ & $-0.00179$ / $-0.05361$ & $-0.05229$ / $-0.21614$ \\
+\texttt{Pano\_Meta + KD\_TGFBR1} & Drug + CRISPR & $+0.6078$ & $+0.06893$ & $+0.03007$ & $+0.03886$ & $-0.01109$ / $-0.00101$ & $-0.04730$ / $-0.09074$ \\
+\texttt{Pano\_Meta + Losartan} & Drug + Drug & $+2.2607$ & $+0.18054$ & $+0.20483$ & $-0.02429$ & $-0.02253$ / $+0.01415$ & $-0.14962$ / $-0.14815$ \\
+\texttt{ISRIB\_Pyridyl + CBZ\_Hydroxamate} & Drug + Drug & $+0.8286$ & $+0.08452$ & $+0.15570$ & $-0.07118$ & $0.00000$ / $+0.00475$ & $-0.04826$ / $-0.09922$ \\
+\texttt{Pano\_Meta + KD\_SFRP1} & Drug + CRISPR & $+0.2137$ & $+0.03761$ & $+0.13894$ & $-0.10133$ & $-0.02038$ / $-0.00101$ & $-0.05004$ / $-0.14815$ \\
+\texttt{Pano\_Meta + ISRIB\_Pyridyl} & Drug + Drug & $+2.1456$ & $+0.17230$ & $+0.28506$ & $-0.11276$ & $+0.02221$ / $-0.00624$ & $-0.09954$ / $-0.19821$ \\
+\texttt{ISRIB + Carbamazepine} & Drug + Drug & $+0.3056$ & $+0.04759$ & $+0.16927$ & $-0.12168$ & $+0.01006$ / $+0.02975$ & $0.00000$ / $-0.05844$ \\
+\texttt{Pano\_Meta + Galunisertib} & Drug + Drug & $+0.0815$ & $+0.03176$ & $+0.22988$ & $-0.19812$ & $-0.02611$ / $-0.00101$ & $-0.05004$ / $-0.19460$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Pathway and Subcellular Compartment Triangulation}
+External overrepresentation analysis of union gene sets modulated by lead Stage~2 analogs independently supported secretory-pathway engagement. In Reactome, downregulated genes were enriched for \textit{FASTK family proteins regulate processing and stability of mitochondrial RNAs} (\texttt{R-HSA-9837092}, 7/19 entities, $p = 5.70 \times 10^{-5}$, $\mathrm{FDR} = 0.0461$), while STRING cellular-component enrichment (86 terms) highlighted \textit{Intracellular anatomical structure} (\texttt{GOCC:0005622}, $\mathrm{FDR} = 2.73 \times 10^{-5}$), \textit{Cytoplasm} (\texttt{GOCC:0005737}, $\mathrm{FDR} = 4.27 \times 10^{-5}$), \textit{Extracellular exosome} (\texttt{GOCC:0070062}, $\mathrm{FDR} = 0.0015$), \textit{Golgi apparatus} (\texttt{GOCC:0005794}, $\mathrm{FDR} = 0.014$), and \textit{cis-Golgi network} (\texttt{GOCC:0005801}, $\mathrm{FDR} = 0.0317$), aligning with ER-to-Golgi procollagen trafficking.
+
+\section{Discussion}
+Two methodological and biological conclusions follow from this multi-stage evaluation. First, foundation models conditioned natively on canonical SMILES strings and patient expression baselines (\texttt{google/cellgemma-e4b}) retain granular medicinal-chemistry sensitivity. Rather than scoring analogs identically by parent class, \texttt{CellGemma} resolved single-atom and positional cliffs matching established structural biology: deleting panobinostat's 2-methyl indole moiety (\texttt{Pano\_DesMe\_Indole\_RDKit}) eliminated activity, truncating ISRIB or introducing polar nitriles abolished its activity in accordance with eIF2B pocket hydrophobicity \citep{zyryanova2021isrib}, shifting a phenolic hydroxyl from C2 to C3 on carbamazepine inverted fibrotic signaling, and appending a hydroxamate warhead onto carbamazepine (\texttt{CBZ\_Hydroxamate\_RDKit}) combined autophagy/folding cues \citep{blank2022carbamazepine} with TGF-$\beta$ suppression \citep{hutt2019hdac_cftr,khanna2024hdac_fibroblasts}.
+
+Second, Stage~3 combinatorial profiling clarifies how single-target perturbations can trigger compensatory loops in ER-stressed OI cells. Knocking down \textit{DDIT3} (CHOP) or \textit{TGFBR1} in \textit{COL1A1} p.G425S fibroblasts elicited inflammatory (\textit{CXCL8}/\textit{IL1B}) or SMAD3 rebounds that were buffered by co-treatment with \texttt{Pano\_Meta\_CHEMBL4117802} ($\Delta_{\mathrm{Bliss}} = +0.05401$ and $+0.03886$), while pairing \texttt{Pano\_Meta\_CHEMBL4117802} with \texttt{ISRIB\_Pyridyl\_RDKit} induced a cooperative ER-chaperone folding shift (\texttt{Folding\_ECM\_Up} $= +0.02221$). From a translational standpoint, \texttt{Pano\_Meta\_CHEMBL4117802}, \texttt{Pano\_Acid\_CHEMBL3527526}, \texttt{CBZ\_Hydroxamate\_RDKit}, and \texttt{ISRIB\_Pyridyl\_RDKit} all display low synthetic accessibility scores (\texttt{SA Score} $2.15$--$2.46$) and favorable oral physicochemical profiles, providing tractable starting candidates for SAR-driven optimization.
+
+Within the scope of this computational framework, all perturbation predictions reflect \textit{in silico} decoder projections calibrated on \texttt{GSE163812} dermal fibroblasts rather than mineralized osteoblast or \textit{in vivo} bone assays, and stochastic sampling ($T = 0.7$) revealed higher run-to-run variability for \texttt{ISRIB\_Pyridyl\_RDKit} and \texttt{CBZ\_Hydroxamate\_RDKit} than for \texttt{Pano\_Meta\_CHEMBL4117802}. Immediate experimental next steps should prioritize \textit{in vitro} synthesis and testing of \texttt{Pano\_Meta\_CHEMBL4117802}, \texttt{Pano\_Acid\_CHEMBL3527526}, and \texttt{CBZ\_Hydroxamate\_RDKit}, alone and combined with \texttt{ISRIB\_Pyridyl\_RDKit} or losartan, in patient-derived \textit{COL1A1}-mutant fibroblasts and osteoblasts to validate procollagen secretion, thermal stability, SMAD2/3 phosphorylation, and cell viability.
+
+\section*{Data Availability and Acknowledgments}
+All scripts, canonical SMILES analog tables, cached perturbation residuals, analysis outputs, and manuscript sources are archived in the accompanying repository. Empirical patient expression profiles originate from NCBI GEO accession \texttt{GSE163812}. Chemical structures, bioactivities, mechanisms, pathways, and protein-network annotations incorporate data from PubChem, ChEMBL (\url{https://www.ebi.ac.uk/chembl/}), Reactome, STRING, and PubMed. Local model inference used open-weights \texttt{google/cellgemma-e4b} (Apache~2.0) on Apple Silicon MPS.
+
+\bibliographystyle{unsrtnat}
+\bibliography{study2_references}
+
+\end{document}

@@ -1,0 +1,158 @@
+{
+  "summary": {
+    "token": "MjAyNjEyMDIwMDQ5MzFfMjQ1NzQ%3D",
+    "projection": false,
+    "interactors": false,
+    "type": "OVERREPRESENTATION",
+    "sampleName": "",
+    "text": true,
+    "includeDisease": true
+  },
+  "expression": {
+    "columnNames": []
+  },
+  "identifiersNotFound": 40,
+  "pathwaysFound": 1,
+  "pathways": [
+    {
+      "stId": "R-HSA-9837092",
+      "dbId": 9837092,
+      "name": "FASTK family proteins regulate processing and stability of mitochondrial RNAs",
+      "species": {
+        "dbId": 48887,
+        "taxId": "9606",
+        "name": "Homo sapiens"
+      },
+      "llp": true,
+      "entities": {
+        "resource": "TOTAL",
+        "total": 19,
+        "found": 7,
+        "ratio": 0.0011674347158218126,
+        "pValue": 5.6970261637201425e-05,
+        "fdr": 0.04608894166449595,
+        "exp": []
+      },
+      "reactions": {
+        "resource": "TOTAL",
+        "total": 4,
+        "found": 2,
+        "ratio": 0.00024738697507576226
+      },
+      "inDisease": false
+    }
+  ],
+  "resourceSummary": [
+    {
+      "resource": "TOTAL",
+      "pathways": 4172,
+      "filtered": 4172
+    },
+    {
+      "resource": "UNIPROT",
+      "pathways": 4157,
+      "filtered": 4157
+    },
+    {
+      "resource": "ENSEMBL",
+      "pathways": 95,
+      "filtered": 95
+    }
+  ],
+  "speciesSummary": [
+    {
+      "dbId": 48887,
+      "taxId": "9606",
+      "name": "Homo sapiens",
+      "pathways": 795,
+      "filtered": 795
+    },
+    {
+      "dbId": 48892,
+      "taxId": "10090",
+      "name": "Mus musculus",
+      "pathways": 471,
+      "filtered": 471
+    },
+    {
+      "dbId": 48898,
+      "taxId": "9913",
+      "name": "Bos taurus",
+      "pathways": 432,
+      "filtered": 432
+    },
+    {
+      "dbId": 49646,
+      "taxId": "9615",
+      "name": "Canis familiaris",
+      "pathways": 424,
+      "filtered": 424
+    },
+    {
+      "dbId": 49633,
+      "taxId": "9823",
+      "name": "Sus scrofa",
+      "pathways": 390,
+      "filtered": 390
+    },
+    {
+      "dbId": 48895,
+      "taxId": "10116",
+      "name": "Rattus norvegicus",
+      "pathways": 372,
+      "filtered": 372
+    },
+    {
+      "dbId": 49591,
+      "taxId": "9031",
+      "name": "Gallus gallus",
+      "pathways": 332,
+      "filtered": 332
+    },
+    {
+      "dbId": 68323,
+      "taxId": "7955",
+      "name": "Danio rerio",
+      "pathways": 320,
+      "filtered": 320
+    },
+    {
+      "dbId": 205621,
+      "taxId": "8364",
+      "name": "Xenopus tropicalis",
+      "pathways": 312,
+      "filtered": 312
+    },
+    {
+      "dbId": 56210,
+      "taxId": "7227",
+      "name": "Drosophila melanogaster",
+      "pathways": 120,
+      "filtered": 120
+    },
+    {
+      "dbId": 170941,
+      "taxId": "44689",
+      "name": "Dictyostelium discoideum",
+      "pathways": 115,
+      "filtered": 115
+    },
+    {
+      "dbId": 68324,
+      "taxId": "4896",
+      "name": "Schizosaccharomyces pombe",
+      "pathways": 59,
+      "filtered": 59
+    },
+    {
+      "dbId": 68322,
+      "taxId": "4932",
+      "name": "Saccharomyces cerevisiae",
+      "pathways": 30,
+      "filtered": 30
+    }
+  ],
+  "warnings": [
+    "Missing header. Using a default one."
+  ]
+}
